@@ -17,7 +17,7 @@ const T = {
     bankLabel: ['bank_label', 'NVARCHAR(80)'], bankAmount: ['bank_amount', 'DECIMAL(12,2)'], scratchMatch: ['scratch_match', 'DECIMAL(12,2)'],
     couponCode: ['coupon_code', 'NVARCHAR(40)'], emoji: ['emoji', 'NVARCHAR(16)'], asin: ['asin', 'NVARCHAR(20)'], sku: ['sku', 'NVARCHAR(60)'],
     url: ['url', 'NVARCHAR(2000)'], heat: ['heat', 'INT'], successRate: ['success_rate', 'INT'], usedToday: ['used_today', 'INT'],
-    clicks: ['clicks', 'INT'], status: ['status', 'NVARCHAR(12)'], createdAt: ['created_at', 'DATETIMEOFFSET'], voters: ['voters_json', 'NVARCHAR(MAX)'] } },
+    clicks: ['clicks', 'INT'], status: ['status', 'NVARCHAR(12)'], image: ['image_url', 'NVARCHAR(1000)'], createdAt: ['created_at', 'DATETIMEOFFSET'], voters: ['voters_json', 'NVARCHAR(MAX)'] } },
   vouchers: { table: 'sp_scratch_vouchers', key: 'id', cols: {
     id: ['id', 'NVARCHAR(32)'], app: ['issuer_app', 'NVARCHAR(20)'], title: ['offer_title', 'NVARCHAR(100)'], value: ['value_inr', 'DECIMAL(12,2)'],
     codeHash: ['code_sha256', 'CHAR(64)'], codeEnc: ['code_aes256_enc', 'NVARCHAR(400)'], status: ['status', 'NVARCHAR(12)'],
@@ -67,6 +67,10 @@ async function connect() {
   for (const def of Object.values(T)) {
     const colsSql = Object.values(def.cols).map(([c, t]) => `[${c}] ${t}${c === def.key ? ' NOT NULL PRIMARY KEY' : ' NULL'}`).join(', ');
     await pool.request().query(`IF OBJECT_ID(N'dbo.${def.table}', N'U') IS NULL CREATE TABLE dbo.${def.table} (${colsSql})`);
+    // add any columns introduced by newer versions (e.g. image_url)
+    for (const [c, t] of Object.values(def.cols)) {
+      await pool.request().query(`IF COL_LENGTH(N'dbo.${def.table}', N'${c}') IS NULL ALTER TABLE dbo.${def.table} ADD [${c}] ${t} NULL`);
+    }
   }
   await pool.request().query(`
     IF OBJECT_ID(N'dbo.sp_click_telemetry', N'U') IS NULL CREATE TABLE dbo.sp_click_telemetry (

@@ -7,6 +7,13 @@ const telegram = require('./telegram_bot');
 
 const CATEGORIES = ['Electronics', 'Fashion', 'Footwear', 'Watches', 'Beauty', 'Home', 'Grocery'];
 const discountPct = (mrp, price) => (mrp > 0 ? Math.round(((mrp - price) / mrp) * 100) : 0);
+// Accept https:// image links or files uploaded through the admin (/uploads/...)
+function cleanImage(v) {
+  const s = String(v || '').trim();
+  if (!s) return '';
+  if (/^\/uploads\/[\w-]+\.(jpg|png|webp|gif)$/.test(s)) return s;
+  try { const u = new URL(s); return u.protocol === 'https:' ? u.toString().slice(0, 1000) : ''; } catch { return ''; }
+}
 const keyOf = (d) => (d.asin ? 'ASIN:' + String(d.asin).trim().toUpperCase() : d.sku ? 'SKU:' + String(d.sku).trim().toUpperCase() : null);
 
 function normalize(raw) {
@@ -26,6 +33,7 @@ function normalize(raw) {
     bankOffer: raw.bankOffer && Number(raw.bankOffer.amount) > 0 ? { label: String(raw.bankOffer.label || 'Bank offer').slice(0, 60), amount: Number(raw.bankOffer.amount) } : null,
     scratchMatch: Number(raw.scratchMatch) > 0 ? Number(raw.scratchMatch) : 0,
     emoji: raw.emoji || '🛍️',
+    image: cleanImage(raw.image),
   };
 }
 
@@ -67,7 +75,7 @@ async function ingest(rawDeals, { broadcast = true } = {}) {
   return report;
 }
 
-module.exports = { ingest, discountPct, normalize };
+module.exports = { ingest, discountPct, normalize, cleanImage };
 
 if (require.main === module) {
   const file = process.argv[2];

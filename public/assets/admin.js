@@ -55,10 +55,10 @@
 
     $('#mSel').innerHTML = D.merchants.map((m) => `<option value="${esc(m.id)}">${esc(m.name)}</option>`).join('');
     $('#dealRows').innerHTML = D.deals.map((d) => `<tr>
-      <td>${esc(d.emoji || '')} ${esc(d.title)}<br><small style="color:var(--m)">${esc(d.asin || d.sku || '')} · ${esc(d.category)}</small></td>
+      <td>${d.image ? `<img class="thumb" src="${esc(d.image)}" alt="">` : esc(d.emoji || '')} ${esc(d.title)}<br><small style="color:var(--m)">${esc(d.asin || d.sku || '')} · ${esc(d.category)}</small></td>
       <td>${esc(d.merchant)}</td><td>${inr(d.mrp)} → ${inr(d.price)} → <b style="color:var(--g)">${inr(d.netPrice)}</b></td>
       <td>${d.heat}°</td><td>${d.clicks || 0}</td><td><a href="/go/${encodeURIComponent(d.slug)}" target="_blank" rel="noopener"><code>/go/${esc(d.slug)}</code></a></td>
-      <td><button class="btn sm no" data-del="${esc(d.id)}">Delete</button></td></tr>`).join('');
+      <td style="white-space:nowrap"><button class="btn sm" data-img="${esc(d.id)}">🖼️ Image</button> <button class="btn sm no" data-del="${esc(d.id)}">Delete</button></td></tr>`).join('');
 
     $('#vRows').innerHTML = D.vouchers.map((v) => {
       const st = v.claimed ? 'claimed' : v.status;
@@ -80,7 +80,30 @@
     }).join('');
   }
 
+  async function uploadImage(file) {
+    if (!file) return null;
+    if (file.size > 3 * 1024 * 1024) throw new Error('Image is larger than 3 MB');
+    const res = await fetch('/api/admin/upload', { method: 'POST', headers: { 'Content-Type': file.type }, body: file, credentials: 'same-origin' });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Upload failed');
+    return data.url;
+  }
+  const showPrev = (url) => { $('#imgPrev').innerHTML = url ? `<img src="${esc(url)}" alt=""><span>Image ready</span>` : '<span>No image yet</span>'; };
+  $('#imgFile').onchange = async (e) => {
+    try { const url = await uploadImage(e.target.files[0]); $('#imgUrl').value = url; showPrev(url); toast('Image uploaded'); }
+    catch (err) { toast(err.message); e.target.value = ''; }
+  };
+  $('#imgUrl').oninput = (e) => showPrev(/^https:\/\/|^\/uploads\//.test(e.target.value.trim()) ? e.target.value.trim() : '');
+  let rowImgDeal = null;
+  $('#rowImgFile').onchange = async (e) => {
+    const file = e.target.files[0]; e.target.value = '';
+    if (!file || !rowImgDeal) return;
+    try { const url = await uploadImage(file); await api('PATCH', '/api/admin/deals/' + rowImgDeal, { image: url }); toast('Image added to deal'); load(); }
+    catch (err) { toast(err.message); }
+  };
   $('#dealRows').onclick = async (e) => {
+    const imgId = e.target.closest('[data-img]')?.dataset.img;
+    if (imgId) { rowImgDeal = imgId; $('#rowImgFile').click(); return; }
     const id = e.target.dataset.del; if (!id || !confirm('Delete this deal from the live feed?')) return;
     try { await api('DELETE', '/api/admin/deals/' + id); toast('Deal deleted'); load(); } catch (err) { toast(err.message); }
   };
@@ -90,12 +113,12 @@
     const body = {
       title: f.title, merchant: f.merchant, category: f.category, url: f.url, mrp: +f.mrp, price: +f.price, couponCode: f.couponCode,
       scratchMatch: +f.scratchMatch || 0, asin: f.asin || undefined, sku: f.sku || undefined, emoji: f.emoji || undefined,
-      bankOffer: +f.bankAmount > 0 ? { label: f.bankLabel || 'Bank offer', amount: +f.bankAmount } : null, broadcast: !!f.broadcast,
+      bankOffer: +f.bankAmount > 0 ? { label: f.bankLabel || 'Bank offer', amount: +f.bankAmount } : null, broadcast: !!f.broadcast, image: f.image || '',
     };
     try {
       const r = await api('POST', '/api/admin/deals', body);
       toast('Published' + (r.telegram?.ok ? ' + broadcast to Telegram' : r.telegram?.skipped ? '' : ' (Telegram failed: ' + (r.telegram?.error || r.telegram?.reason) + ')'));
-      e.target.reset(); load();
+      e.target.reset(); showPrev(''); load();
     } catch (err) { toast(err.message); }
   };
   $('#ingestBtn').onclick = async () => {

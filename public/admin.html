@@ -43,6 +43,9 @@ th{color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase;letter
 .form .w2{grid-column:span 2}.form .w4{grid-column:span 4}
 .barrow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
 .barrow span{width:110px;color:var(--m)}.barrow i{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--a),#ff9f1c);display:block}
+.imgrow{display:flex;gap:8px}.imgrow input[type=file]{width:auto;max-width:200px;padding:6px}
+.imgprev{display:flex;align-items:center;gap:10px;color:var(--m);font-size:12px}.imgprev img{height:70px;border-radius:8px;background:#fff;padding:3px}
+.thumb{width:44px;height:44px;object-fit:contain;background:#fff;border-radius:6px;vertical-align:middle;margin-right:6px}
 .kanban{display:grid;grid-template-columns:repeat(7,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
 .col{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:10px;min-height:120px}
 .col h4{margin:0 0 8px;font-size:12.5px;color:var(--m);display:flex;justify-content:space-between}
@@ -100,7 +103,11 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
           <label>Coupon code<input name="couponCode" maxlength="40"></label>
           <label>ASIN<input name="asin"></label>
           <label>SKU<input name="sku"></label>
-          <label>Emoji<input name="emoji" maxlength="4" placeholder="🛍️"></label>
+          <label>Emoji (if no image)<input name="emoji" maxlength="4" placeholder="🛍️"></label>
+          <label class="w2">Product image — upload a photo or paste an https:// image link
+            <span class="imgrow"><input type="file" id="imgFile" accept="image/jpeg,image/png,image/webp,image/gif"><input name="image" id="imgUrl" placeholder="https://… or upload"></span>
+          </label>
+          <div class="w2 imgprev" id="imgPrev"><span>No image yet</span></div>
           <label style="justify-content:flex-end"><span><input type="checkbox" name="broadcast" checked style="width:auto"> Broadcast to Telegram</span></label>
           <div class="w4"><button class="btn pri">Publish deal</button></div>
         </form>
@@ -138,6 +145,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
   </main>
 </div>
 <div class="toast" id="toast"></div>
+<input type="file" id="rowImgFile" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
 <script src="/assets/admin.js"></script>
 </body>
 </html>

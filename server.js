@@ -16,6 +16,8 @@ app.set('trust proxy', 1);
 app.use(express.json({ limit: '64kb' }));
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const UPLOAD_DIR = path.join(path.dirname(config.DATA_FILE), 'uploads');
+const fs = require('fs');
 const CRM_STAGES = ['Prospect', 'Contacted', 'Demo Booked', 'Proposal Sent', 'Negotiation', 'Won', 'Lost'];
 const TIERS = { 'Launchpad Boost': 14999, 'Growth Scratch Scale': 29999, 'Enterprise Hybrid': 19999 };
 
@@ -26,7 +28,7 @@ app.use((req, res, next) => {
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
   res.setHeader('Content-Security-Policy',
-    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
+    "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'");
   next();
 });
 
@@ -68,7 +70,7 @@ const netPrice = (d) => Math.max(0, d.price - (d.bankOffer?.amount || 0) - (d.sc
 function publicDeal(d, uid) {
   const net = netPrice(d);
   return {
-    id: d.id, slug: d.slug, title: d.title, merchant: d.merchant, category: d.category, emoji: d.emoji,
+    id: d.id, slug: d.slug, title: d.title, merchant: d.merchant, category: d.category, emoji: d.emoji, image: d.image || '',
     mrp: d.mrp, price: d.price, bankOffer: d.bankOffer, scratchMatch: d.scratchMatch,
     netPrice: net, save: d.mrp - net, pctOff: Math.round(((d.mrp - net) / d.mrp) * 100),
     hasCoupon: !!d.couponCode, heat: d.heat, voted: (d.voters || []).includes(uid),
@@ -248,6 +250,37 @@ app.post('/api/admin/deals', requireAdmin, async (req, res) => {
   const tg = req.body.broadcast === false ? { skipped: true } : await telegram.broadcastDeal(deal);
   res.status(201).json({ ok: true, deal: { id: deal.id, slug: deal.slug }, telegram: tg });
 });
+// ---------- Deal images: upload (raw body) + attach to a deal ----------
+const IMG_TYPES = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
+function sniffImage(buf) {
+  if (buf.length < 12) return null;
+  if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.slice(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) return 'png';
+  if (buf.slice(0, 4).toString() === 'RIFF' && buf.slice(8, 12).toString() === 'WEBP') return 'webp';
+  if (buf.slice(0, 3).toString() === 'GIF') return 'gif';
+  return null;
+}
+app.post('/api/admin/upload', requireAdmin, express.raw({ type: Object.keys(IMG_TYPES), limit: '3mb' }), (req, res) => {
+  const buf = req.body;
+  if (!Buffer.isBuffer(buf) || !buf.length) return res.status(400).json({ error: 'Choose a JPG, PNG, WEBP or GIF image (max 3 MB).' });
+  const ext = sniffImage(buf);
+  if (!ext) return res.status(400).json({ error: 'That file is not a valid image.' });
+  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  const name = `${Date.now().toString(36)}-${randomId(4)}.${ext}`;
+  fs.writeFileSync(path.join(UPLOAD_DIR, name), buf);
+  res.status(201).json({ url: '/uploads/' + name });
+});
+app.patch('/api/admin/deals/:id', requireAdmin, (req, res) => {
+  const deal = db.load().deals.find((d) => d.id === req.params.id);
+  if (!deal) return res.status(404).json({ error: 'Not found' });
+  if (req.body?.image !== undefined) {
+    const img = pipeline.cleanImage(req.body.image);
+    if (req.body.image && !img) return res.status(400).json({ error: 'Image must be an https:// link or an uploaded image.' });
+    deal.image = img;
+  }
+  db.save();
+  res.json({ ok: true, image: deal.image });
+});
 app.delete('/api/admin/deals/:id', requireAdmin, (req, res) => {
   const s = db.load();
   const i = s.deals.findIndex((d) => d.id === req.params.id);
@@ -326,6 +359,8 @@ app.get('/admin', (req, res) => {
 });
 app.get(['/index.html', '/admin.html'], (req, res) => res.redirect(301, req.path === '/admin.html' ? '/admin' : '/'));
 app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '1h', index: false }));
+app.use('/uploads', (req, res, next) => (/^\/[\w-]+\.(jpg|png|webp|gif)$/.test(req.path) ? next() : res.status(404).end()),
+  express.static(UPLOAD_DIR, { maxAge: '7d', index: false, dotfiles: 'deny' }));
 app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /go/\n'));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, next) => {

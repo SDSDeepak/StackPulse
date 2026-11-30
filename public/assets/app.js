@@ -94,7 +94,7 @@
     return `
     <article class="deal" data-id="${esc(d.id)}">
       <div class="dtop"><span class="mtag" style="background:${esc(m.color)}">${esc(m.name)}</span><span>🕒 ${ago(d.createdAt)}</span></div>
-      <div class="dimg">${esc(d.emoji || '🛍️')}<div class="badges"><span class="bd off">${d.pctOff}% OFF</span><span class="bd save">Save ${inr(d.save)}</span></div></div>
+      <div class="dimg ${d.image ? 'hasimg' : ''}">${d.image ? `<img src="${esc(d.image)}" alt="${esc(d.title)}" loading="lazy" referrerpolicy="no-referrer">` : esc(d.emoji || '🛍️')}<div class="badges"><span class="bd off">${d.pctOff}% OFF</span><span class="bd save">Save ${inr(d.save)}</span></div></div>
       <div class="dbody">
         <div class="dtitle">${esc(d.title)}</div>
         <div class="stack">
@@ -242,6 +242,11 @@
       $('#deals').innerHTML = `<div class="empty">Could not load deals. Please refresh.</div>`;
     }
   }
+  // fall back to the emoji if an image link is broken
+  document.addEventListener('error', (e) => {
+    const img = e.target;
+    if (img.tagName === 'IMG' && img.closest('.dimg')) { const box = img.closest('.dimg'); box.classList.remove('hasimg'); img.replaceWith(document.createTextNode('🛍️')); }
+  }, true);
   boot();
   setInterval(() => { if (!document.hidden) $$('.deal').length && renderDeals(); }, 60000); // refresh "x min ago"
 })();
