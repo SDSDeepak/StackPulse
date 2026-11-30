@@ -47,4 +47,15 @@ module.exports = {
   // ---- Storage ----
   DATA_FILE: env('DATA_FILE', __dirname + '/data/db.json'),
   DATABASE_URL: env('DATABASE_URL', ''), // PostgreSQL (see schema.sql)
+
+  // ---- Microsoft SQL Server (set DB_DRIVER=mssql) ----
+  DB_DRIVER: env('DB_DRIVER', 'json'),            // 'json' (file) or 'mssql'
+  MSSQL_SERVER: env('MSSQL_SERVER', 'localhost'),
+  MSSQL_INSTANCE: env('MSSQL_INSTANCE', ''),       // e.g. SQLEXPRESS (blank = default instance)
+  MSSQL_PORT: Number(env('MSSQL_PORT', 0)),
+  MSSQL_DATABASE: env('MSSQL_DATABASE', 'StackPulse'),
+  MSSQL_USER: env('MSSQL_USER', ''),               // blank = Windows Authentication
+  MSSQL_PASSWORD: env('MSSQL_PASSWORD', ''),
+  MSSQL_ODBC_DRIVER: env('MSSQL_ODBC_DRIVER', 'ODBC Driver 18 for SQL Server'),
+  MSSQL_ENCRYPT: env('MSSQL_ENCRYPT', 'false') === 'true',
 };

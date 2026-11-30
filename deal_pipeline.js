@@ -73,8 +73,8 @@ if (require.main === module) {
   const file = process.argv[2];
   if (!file) { console.error('Usage: node deal_pipeline.js feed.json'); process.exit(1); }
   const feed = JSON.parse(require('fs').readFileSync(file, 'utf8'));
-  ingest(Array.isArray(feed) ? feed : feed.deals || []).then((r) => {
-    db.flush();
-    console.log(JSON.stringify(r, null, 2));
-  });
+  db.init()
+    .then(() => ingest(Array.isArray(feed) ? feed : feed.deals || []))
+    .then(async (r) => { await db.shutdown(); console.log(JSON.stringify(r, null, 2)); })
+    .catch((e) => { console.error(e.message); process.exit(1); });
 }

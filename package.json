@@ -1,7 +1,7 @@
 {
   "name": "stackpulse",
   "version": "1.0.0",
-  "description": "StackPulse \u2014 India's Smart-Stack Deal Engine",
+  "description": "StackPulse — India's Smart-Stack Deal Engine",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -9,10 +9,14 @@
   },
   "license": "UNLICENSED",
   "dependencies": {
-    "express": "^4.22.3"
+    "express": "^4.22.3",
+    "mssql": "^11.0.3"
   },
   "engines": {
     "node": ">=18"
   },
-  "private": true
+  "private": true,
+  "optionalDependencies": {
+    "msnodesqlv8": "^6.3.0"
+  }
 }

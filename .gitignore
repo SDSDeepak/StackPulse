@@ -1,3 +1,4 @@
 node_modules/
 data/
 .env
+sql_setup_log.txt

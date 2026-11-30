@@ -7,6 +7,8 @@ const { hashCode, encrypt, randomId } = require('./crypto_util');
 
 let state = null;
 let saveTimer = null;
+let mssql = null;          // set when DB_DRIVER=mssql
+let saving = null, pending = false;
 
 const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) + '-' + randomId(3);
 const minsAgo = (m) => new Date(Date.now() - m * 60000).toISOString();
@@ -78,6 +80,24 @@ function seed() {
   return { merchants, deals, vouchers, localDeals, crmLeads, users: {}, clicks: [], totals: { outboundClicks: 0 } };
 }
 
+// Async start-up: connect to SQL Server (if enabled) and load data into memory.
+async function init() {
+  if (config.DB_DRIVER !== 'mssql') { load(); return 'json'; }
+  mssql = require('./db_mssql');
+  await mssql.connect();
+  if (await mssql.isEmpty()) {
+    // First run on SQL Server: import existing JSON data (if any), else seed demo data
+    let fromFile = null;
+    try { fromFile = JSON.parse(fs.readFileSync(config.DATA_FILE, 'utf8')); } catch {}
+    state = fromFile || seed();
+    await mssql.saveAll(state);
+    console.log(`[db] SQL Server initialised (${fromFile ? 'imported ' + config.DATA_FILE : 'demo data'}).`);
+  } else {
+    state = await mssql.loadAll();
+  }
+  return 'mssql';
+}
+
 function load() {
   if (state) return state;
   try {
@@ -89,13 +109,26 @@ function load() {
   return state;
 }
 function flush() {
+  if (mssql) return flushSql();
   fs.mkdirSync(path.dirname(config.DATA_FILE), { recursive: true });
   const tmp = config.DATA_FILE + '.tmp';
   fs.writeFileSync(tmp, JSON.stringify(state, null, 1));
   fs.renameSync(tmp, config.DATA_FILE);
 }
+async function flushSql() {
+  if (saving) { pending = true; return saving; }
+  saving = mssql.saveAll(state).catch((e) => console.error('[db] SQL save failed:', e.message)).finally(() => {
+    saving = null;
+    if (pending) { pending = false; flushSql(); }
+  });
+  return saving;
+}
 function save() {
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(flush, 150);
+  saveTimer = setTimeout(flush, mssql ? 400 : 150);
 }
-module.exports = { load, save, flush, slugify };
+async function shutdown() {
+  clearTimeout(saveTimer);
+  if (mssql) { await flushSql(); while (saving) await saving; await mssql.close(); } else if (state) flush();
+}
+module.exports = { init, load, save, flush, shutdown, slugify };

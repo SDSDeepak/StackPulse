@@ -333,14 +333,23 @@ app.use((err, req, res, next) => {
   res.status(err.status || 500).json({ error: err.type === 'entity.parse.failed' ? 'Invalid JSON' : 'Server error' });
 });
 
-db.load();
-process.on('SIGINT', () => { db.flush(); process.exit(0); });
-process.on('SIGTERM', () => { db.flush(); process.exit(0); });
+const stop = () => db.shutdown().finally(() => process.exit(0));
+process.on('SIGINT', stop);
+process.on('SIGTERM', stop);
 
 if (require.main === module) {
-  app.listen(config.PORT, () => {
-    console.log(`${config.BRAND_NAME} running → storefront http://localhost:${config.PORT}/  ·  admin http://localhost:${config.PORT}/admin`);
-    if (config.ADMIN_PASSWORD === 'change-me-now') console.warn('⚠  Set ADMIN_PASSWORD before going live.');
+  db.init().then((driver) => {
+    app.listen(config.PORT, () => {
+      console.log(`${config.BRAND_NAME} running → storefront http://localhost:${config.PORT}/  ·  admin http://localhost:${config.PORT}/admin`);
+      console.log(`Database: ${driver === 'mssql' ? `SQL Server → ${config.MSSQL_SERVER}${config.MSSQL_INSTANCE ? '\\' + config.MSSQL_INSTANCE : ''} / ${config.MSSQL_DATABASE}` : 'JSON file ' + config.DATA_FILE}`);
+      if (config.ADMIN_PASSWORD === 'change-me-now') console.warn('⚠  Set ADMIN_PASSWORD before going live.');
+    });
+  }).catch((e) => {
+    console.error('\n[db] Could not connect to the database:', e.message);
+    console.error('    Check the MSSQL_* settings in .env (see README → SQL Server).');
+    process.exit(1);
   });
+} else {
+  db.load();
 }
 module.exports = app;
