@@ -25,6 +25,34 @@ npm start
 
 Requires Node.js 18 or newer (uses the built-in `fetch`). The only dependency is Express.
 
+## SQL Server (Microsoft SQL Server 2016+)
+
+StackPulse can store everything in SQL Server instead of the JSON file.
+
+**Windows, one click:** double-click **`SETUP-SQL.bat`**. It:
+1. finds your SQL Server instance (default or named, e.g. `SQLEXPRESS`) and the ODBC driver,
+2. writes `DB_DRIVER=mssql` + `MSSQL_*` settings into `.env`,
+3. creates the **`StackPulse`** database and its `sp_*` tables,
+4. imports your existing `data/db.json` on the first run,
+5. saves a log to `sql_setup_log.txt`.
+
+Then start the site with `START-StackPulse.bat` as usual.
+
+**Settings (`.env`):**
+```
+DB_DRIVER=mssql
+MSSQL_SERVER=localhost
+MSSQL_INSTANCE=            # blank = default instance, or e.g. SQLEXPRESS
+MSSQL_DATABASE=StackPulse
+MSSQL_USER=                # blank = Windows Authentication (uses ODBC Driver 18 + msnodesqlv8)
+MSSQL_PASSWORD=            # only for SQL logins
+MSSQL_ODBC_DRIVER=ODBC Driver 18 for SQL Server
+```
+
+Tables created: `sp_merchants`, `sp_deals`, `sp_scratch_vouchers` (SHA-256 hash unique index + AES-256 code), `sp_local_deals`, `sp_crm_brand_leads`, `sp_users`, `sp_click_telemetry`, `sp_settings`. You can browse them in SSMS. The app keeps a fast in-memory copy and writes every change to SQL Server within half a second (in a transaction).
+
+To go back to the JSON file, set `DB_DRIVER=json`.
+
 ## Project layout
 
 | File | Purpose |
@@ -34,7 +62,9 @@ Requires Node.js 18 or newer (uses the built-in `fetch`). The only dependency is
 | `deal_pipeline.js` | Ingestion: dedupe by ASIN/SKU → drop deals under 25% off → rank by discount → publish → Telegram broadcast. CLI: `node deal_pipeline.js sample_feed.json` |
 | `telegram_bot.js` | Telegram Bot API broadcaster (HTML-formatted deal posts, rate-limit friendly). |
 | `crypto_util.js` | `SHA-256(UPPERCASE(TRIM(code)))` dedupe hash and AES-256-GCM encryption of voucher codes. |
-| `db.js` | Zero-setup JSON data store with seed data (`data/db.json`). |
+| `db.js` | Data layer: JSON file (`data/db.json`) by default, or SQL Server when `DB_DRIVER=mssql`. Seeds demo data on first run. |
+| `db_mssql.js` | SQL Server persistence: creates the database/tables and syncs data with MERGE + OPENJSON. |
+| `SETUP-SQL.bat` / `scripts/sql-check.js` | One-click SQL Server detection, configuration and connection test. |
 | `schema.sql` | Production PostgreSQL DDL: `users`, `merchants`, `deals`, `scratch_vouchers`, `crm_brand_leads`, `click_telemetry`, plus votes and a credit ledger. |
 | `public/index.html` + `assets/app.js` + `assets/store.css` | Public storefront. Contains no admin/CRM links. |
 | `public/admin.html` + `assets/admin.js` | Password-gated admin and CRM console. |
