@@ -4,10 +4,20 @@ India's all-in-one Smart-Stack deal engine: cashback stores, 3-layer stacked dea
 
 ## Quick start
 
+**Windows (easiest):** install Node.js LTS from https://nodejs.org, then double-click **`START-StackPulse.bat`**. It installs dependencies, creates `.env`, starts the server and opens your browser.
+
+**Windows (PowerShell, manual):**
+```powershell
+npm install
+copy .env.example .env      # then edit ADMIN_PASSWORD etc. in .env
+npm start
+```
+
+**Mac / Linux:**
 ```bash
 npm install
 cp .env.example .env          # then edit the values
-ADMIN_PASSWORD='your-strong-password' npm start
+npm start
 ```
 
 - Storefront: http://localhost:3000/
