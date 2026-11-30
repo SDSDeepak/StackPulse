@@ -1,0 +1,6 @@
+[
+  { "title": "Noise ColorFit Pro 5 Smartwatch", "merchant": "amazon", "category": "Watches", "mrp": 7999, "price": 2499, "asin": "B0CNOISEP5", "url": "https://www.amazon.in/dp/B0CNOISEP5", "bankOffer": { "label": "SBI Card 10% instant", "amount": 250 }, "scratchMatch": 50, "emoji": "⌚" },
+  { "title": "Mamaearth Vitamin C Face Wash 150ml", "merchant": "nykaa", "category": "Beauty", "mrp": 399, "price": 249, "sku": "NYK-MAMA-VITC150", "url": "https://www.nykaa.com/mamaearth-vitamin-c/p/222", "couponCode": "GLOW15", "emoji": "🧴" },
+  { "title": "Prestige Iris 750W Mixer Grinder", "merchant": "flipkart", "category": "Home", "mrp": 4995, "price": 4200, "sku": "FK-PRS-IRIS750", "url": "https://www.flipkart.com/prestige-iris/p/itm999", "emoji": "🍹" },
+  { "title": "boAt Airdopes 141 (duplicate ASIN — will be skipped)", "merchant": "amazon", "category": "Electronics", "mrp": 4490, "price": 999, "asin": "B09N3ZNHTY", "url": "https://www.amazon.in/dp/B09N3ZNHTY" }
+]

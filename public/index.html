@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StackPulse — India's Smart-Stack Deal Engine, Cashback & Scratch-Reward Exchange</title>
+<meta name="description" content="Stack store sales, bank offers and community scratch vouchers to find India's lowest net effective price. Cashback stores, verified coupons, UPI scratch-card exchange and city vouchers.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+<link rel="stylesheet" href="/assets/store.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="hrow">
+      <a class="logo" href="/"><span class="mark">⚡</span><span>StackPulse<small>Stack every saving. Pay the least.</small></span></a>
+      <label class="city" title="Choose your city">📍
+        <select id="city" aria-label="City">
+          <option>Delhi-NCR</option><option>Mumbai</option><option>Bengaluru</option><option>Hyderabad</option><option>Pune</option>
+        </select>
+      </label>
+      <label class="search">🔎<input id="q" type="search" placeholder="Search deals, stores, brands, vouchers…" autocomplete="off"></label>
+      <div class="credits" title="PulseCredits — spend 10 to scratch a voucher, earn 25 per verified deposit">🪙 <span id="cr">—</span><span class="pend" id="pend"></span></div>
+      <button class="iconbtn" id="theme" aria-label="Toggle light / dark mode">🌙</button>
+    </div>
+    <nav class="ribbon" id="ribbon" aria-label="Categories"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero" id="hero">
+    <div>
+      <h1>Stop at the sale price? <span>Stack it.</span></h1>
+      <p>Every deal on StackPulse layers the store sale, your bank or card rebate and a matched community scratch voucher, so you see the real <b>Net Effective Price</b> before you click.</p>
+    </div>
+    <div class="stackdemo" aria-hidden="true">
+      <div class="l">① Store Sale Price <b>₹1,099</b></div>
+      <div class="l">② Bank / Card Rebate <b>− ₹110</b></div>
+      <div class="l">③ Scratch Voucher <b>− ₹50</b></div>
+      <div class="net"><span>Net Effective</span><span>₹939 · 79% OFF</span></div>
+    </div>
+  </div>
+
+  <section class="blk" id="sec-stores">
+    <div class="sh"><div><h2>Top Cashback &amp; Verified Coupon Stores</h2><p>Tap a store to filter the live feed.</p></div></div>
+    <div class="stores" id="stores"></div>
+  </section>
+
+  <section class="blk" id="sec-deals">
+    <div class="sh">
+      <div><h2 id="dealsTitle">🔥 Live Smart-Stack Deals</h2><p id="dealsSub">Net prices update with every layer of savings.</p></div>
+      <div class="tabs" role="tablist">
+        <button class="tab on" data-sort="hot">🔥 Hottest First</button>
+        <button class="tab" data-sort="off">⚡ Highest % Off</button>
+        <button class="tab" data-sort="new">🕒 Live Feed</button>
+      </div>
+    </div>
+    <div class="grid" id="deals"></div>
+  </section>
+
+  <section class="blk" id="sec-vault">
+    <div class="sh">
+      <div><h2>🎟️ Scratch-Reward Exchange Vault</h2><p>Unused single-use vouchers from Google Pay, PhonePe, CRED &amp; Paytm. Spend <b>10 PulseCredits</b> to scratch one.</p></div>
+      <div class="vaultbar"><button class="btn pri" id="openDeposit">+ Deposit Scratch Card</button></div>
+    </div>
+    <div class="vgrid" id="vault"></div>
+  </section>
+
+  <section class="blk" id="sec-local">
+    <div class="sh"><div><h2>🍽️ Local Dining, Buffet, Spa &amp; Activity Vouchers</h2><p id="localSub">Best-value experiences in your city.</p></div></div>
+    <div class="moods" id="moods"></div>
+    <div class="lgrid" id="local"></div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>StackPulse</b> — India's all-in-one smart-stack deal engine. Prices, bank offers and cashback rates change often; always confirm the final price on the merchant's checkout page.
+    Some links are affiliate links: we may earn a commission at no extra cost to you. Scratch vouchers are community-submitted; StackPulse verifies uniqueness but cannot guarantee a code's validity with the issuing app.
+  </div>
+</footer>
+
+<div class="modal" id="depModal" role="dialog" aria-modal="true" aria-labelledby="depTitle">
+  <form class="mbox" id="depForm">
+    <h3 id="depTitle">Deposit an unused scratch card</h3>
+    <p>Earn <b>+25 PulseCredits</b> once our team verifies it. Duplicate codes are rejected automatically.</p>
+    <label class="fld">Issuing app
+      <select name="app" required><option>Google Pay</option><option>PhonePe</option><option>CRED</option><option>Paytm</option></select>
+    </label>
+    <label class="fld">What does it give? <input name="title" required maxlength="80" placeholder="e.g. ₹100 off on Swiggy (min ₹299)"></label>
+    <label class="fld">Value in ₹ <input name="value" type="number" min="0" max="5000" placeholder="100"></label>
+    <label class="fld">Promo code <input name="code" required maxlength="40" placeholder="ABCD1234" autocomplete="off" style="text-transform:uppercase"></label>
+    <div class="mrow"><button type="button" class="btn" id="depCancel">Cancel</button><button class="btn pri" type="submit">Submit card</button></div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/assets/app.js"></script>
+</body>
+</html>

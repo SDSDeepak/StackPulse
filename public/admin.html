@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>StackPulse · Admin &amp; B2B CRM Console</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔐</text></svg>">
+<style>
+:root{--bg:#0a0c10;--p:#12151c;--c:#181c26;--l:#272d3b;--t:#e9edf5;--m:#98a1b3;--a:#ff5a1f;--g:#22c55e;--y:#eab308;--r:#ef4444;--b:#3b82f6;font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font-size:14px}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;color:inherit}input,select,textarea{font:inherit;color:var(--t);background:var(--c);border:1px solid var(--l);border-radius:9px;padding:9px 10px;outline:0;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--a)}
+.gate{min-height:100vh;display:grid;place-items:center;padding:16px}
+.gate form{width:100%;max-width:360px;background:var(--p);border:1px solid var(--l);border-radius:16px;padding:26px}
+.gate h1{margin:0 0 4px;font-size:20px}.gate p{margin:0 0 16px;color:var(--m)}
+.btn{padding:9px 14px;border-radius:9px;border:1px solid var(--l);background:var(--c);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--a);border-color:var(--a);color:#fff}.btn.ok{background:var(--g);border-color:var(--g);color:#04210f}.btn.no{background:transparent;border-color:var(--r);color:var(--r)}
+.btn.sm{padding:5px 9px;font-size:12.5px}
+.err{color:var(--r);font-size:13px;min-height:18px;margin-top:8px}
+.shell{display:none}.shell.on{display:block}
+.bar{display:flex;align-items:center;gap:14px;padding:12px 22px;border-bottom:1px solid var(--l);background:var(--p);position:sticky;top:0;z-index:5}
+.bar b{font-size:16px}.bar .sp{flex:1}
+nav.tabs{display:flex;gap:4px}
+nav.tabs button{background:none;border:0;padding:8px 12px;border-radius:8px;color:var(--m);font-weight:600}
+nav.tabs button.on{background:var(--c);color:var(--t)}
+main{padding:22px;max-width:1400px;margin:0 auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:14px}
+.kpi small{color:var(--m);font-weight:600;font-size:12px}.kpi div{font-size:24px;font-weight:800;margin-top:4px}
+.card{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:16px;margin-bottom:16px}
+.card h3{margin:0 0 12px;font-size:15px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--l);vertical-align:top}
+th{color:var(--m);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.4px}
+.tw{overflow-x:auto}
+.pill{display:inline-block;padding:2px 7px;border-radius:6px;font-size:11.5px;font-weight:700}
+.pill.pending{background:rgba(234,179,8,.15);color:var(--y)}.pill.approved{background:rgba(34,197,94,.15);color:var(--g)}.pill.rejected{background:rgba(239,68,68,.15);color:var(--r)}.pill.claimed{background:rgba(59,130,246,.15);color:var(--b)}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--m);font-weight:600}
+.form .w2{grid-column:span 2}.form .w4{grid-column:span 4}
+.barrow{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:13px}
+.barrow span{width:110px;color:var(--m)}.barrow i{height:10px;border-radius:5px;background:linear-gradient(90deg,var(--a),#ff9f1c);display:block}
+.kanban{display:grid;grid-template-columns:repeat(7,minmax(180px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.col{background:var(--p);border:1px solid var(--l);border-radius:12px;padding:10px;min-height:120px}
+.col h4{margin:0 0 8px;font-size:12.5px;color:var(--m);display:flex;justify-content:space-between}
+.lead{background:var(--c);border:1px solid var(--l);border-radius:10px;padding:9px;margin-bottom:8px;font-size:12.5px}
+.lead b{font-size:13.5px}.lead .mut{color:var(--m)}
+.lead select{padding:5px;font-size:12px;margin-top:6px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--t);color:var(--bg);padding:10px 14px;border-radius:10px;font-weight:600;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1}
+@media(max-width:900px){.cols{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}.form .w4,.form .w2{grid-column:span 2}nav.tabs{overflow-x:auto}}
+</style>
+</head>
+<body>
+<div class="gate" id="gate">
+  <form id="loginForm">
+    <h1>🔐 StackPulse Admin</h1>
+    <p>Founder console · Deals, Vault moderation, Telemetry &amp; B2B CRM</p>
+    <input type="password" name="password" placeholder="Admin password" autocomplete="current-password" required>
+    <div class="err" id="loginErr"></div>
+    <button class="btn pri" style="width:100%;margin-top:6px">Sign in</button>
+  </form>
+</div>
+
+<div class="shell" id="shell">
+  <div class="bar">
+    <b>⚡ StackPulse Admin</b>
+    <nav class="tabs" id="tabs">
+      <button data-t="dash" class="on">Dashboard</button><button data-t="deals">Live Deals</button><button data-t="vault">Scratch Vault</button><button data-t="crm">B2B CRM</button>
+    </nav>
+    <span class="sp"></span>
+    <a class="btn sm" href="/" target="_blank" rel="noopener">View storefront ↗</a>
+    <button class="btn sm" id="logout">Log out</button>
+  </div>
+  <main>
+    <section data-p="dash">
+      <div class="kpis" id="kpis"></div>
+      <div class="cols">
+        <div class="card"><h3>Outbound clicks by merchant</h3><div id="byM"></div></div>
+        <div class="card"><h3>Outbound clicks by category</h3><div id="byC"></div></div>
+      </div>
+      <div class="card"><h3>Recent <code>/go/:slug</code> click telemetry</h3><div class="tw"><table><thead><tr><th>Time</th><th>Slug</th><th>Merchant</th><th>Referer</th><th>User agent</th></tr></thead><tbody id="recent"></tbody></table></div></div>
+    </section>
+
+    <section data-p="deals" hidden>
+      <div class="card"><h3>Publish a deal</h3>
+        <form class="form" id="dealForm">
+          <label class="w2">Title<input name="title" required maxlength="160"></label>
+          <label>Merchant<select name="merchant" id="mSel"></select></label>
+          <label>Category<select name="category"><option>Electronics</option><option>Fashion</option><option>Footwear</option><option>Watches</option><option>Beauty</option><option>Home</option><option>Grocery</option></select></label>
+          <label class="w2">Merchant product URL (kept private)<input name="url" type="url" required placeholder="https://www.amazon.in/dp/…"></label>
+          <label>MRP ₹<input name="mrp" type="number" min="1" required></label>
+          <label>Sale price ₹<input name="price" type="number" min="1" required></label>
+          <label>Bank offer label<input name="bankLabel" placeholder="HDFC Card 10% instant"></label>
+          <label>Bank offer ₹<input name="bankAmount" type="number" min="0"></label>
+          <label>Scratch voucher match ₹<input name="scratchMatch" type="number" min="0"></label>
+          <label>Coupon code<input name="couponCode" maxlength="40"></label>
+          <label>ASIN<input name="asin"></label>
+          <label>SKU<input name="sku"></label>
+          <label>Emoji<input name="emoji" maxlength="4" placeholder="🛍️"></label>
+          <label style="justify-content:flex-end"><span><input type="checkbox" name="broadcast" checked style="width:auto"> Broadcast to Telegram</span></label>
+          <div class="w4"><button class="btn pri">Publish deal</button></div>
+        </form>
+      </div>
+      <div class="card"><h3>Bulk ingest (deal pipeline)</h3>
+        <p style="color:var(--m);margin:0 0 8px;font-size:13px">Paste a JSON array. Duplicates by ASIN/SKU and deals under 25% off are dropped; the rest are ranked by discount, published and broadcast.</p>
+        <textarea id="ingestBox" rows="5" placeholder='[{"title":"…","merchant":"amazon","category":"Electronics","mrp":2999,"price":999,"asin":"B0…","url":"https://www.amazon.in/dp/B0…"}]'></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button class="btn pri" id="ingestBtn">Run pipeline</button><code id="ingestOut" style="color:var(--m)"></code></div>
+      </div>
+      <div class="card"><h3>Live deals</h3><div class="tw"><table><thead><tr><th>Deal</th><th>Merchant</th><th>MRP → Sale → Net</th><th>Heat</th><th>Clicks</th><th>Redirect</th><th></th></tr></thead><tbody id="dealRows"></tbody></table></div></div>
+    </section>
+
+    <section data-p="vault" hidden>
+      <div class="card"><h3>Scratch voucher moderation</h3>
+        <p style="color:var(--m);margin:0 0 10px;font-size:13px">Codes are stored AES-256-GCM encrypted with a SHA-256 dedupe hash. Approving credits the depositor +25 PulseCredits.</p>
+        <div class="tw"><table><thead><tr><th>App</th><th>Offer</th><th>Value</th><th>Code</th><th>Hash</th><th>Status</th><th>Submitted</th><th></th></tr></thead><tbody id="vRows"></tbody></table></div>
+      </div>
+    </section>
+
+    <section data-p="crm" hidden>
+      <div class="card"><h3>Add brand lead</h3>
+        <form class="form" id="leadForm">
+          <label>Brand<input name="brand" required></label>
+          <label>Contact<input name="contact"></label>
+          <label>Email<input name="email" type="email"></label>
+          <label>Tier<select name="tier"><option>Launchpad Boost</option><option>Growth Scratch Scale</option><option>Enterprise Hybrid</option></select></label>
+          <label>Deal value ₹/mo<input name="value" type="number" min="0"></label>
+          <label>Click-match keyword<input name="merchantMatch" placeholder="e.g. boAt"></label>
+          <label class="w2">Notes<input name="notes"></label>
+          <div class="w4"><button class="btn pri">Add lead</button></div>
+        </form>
+      </div>
+      <div class="kanban" id="kanban"></div>
+    </section>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/assets/admin.js"></script>
+</body>
+</html>
