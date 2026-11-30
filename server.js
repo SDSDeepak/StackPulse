@@ -9,6 +9,7 @@ const db = require('./db');
 const { hashCode, normalizeCode, encrypt, decrypt, safeEqual, randomId } = require('./crypto_util');
 const pipeline = require('./deal_pipeline');
 const telegram = require('./telegram_bot');
+const pages = require('./pages');
 
 const app = express();
 app.disable('x-powered-by');
@@ -357,11 +358,19 @@ app.get('/admin', (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(PUBLIC_DIR, 'admin.html'));
 });
+app.get('/deal/:slug', (req, res) => {
+  const s = db.load();
+  const deal = s.deals.find((d) => d.slug === req.params.slug && d.status === 'live');
+  res.setHeader('Cache-Control', 'public, max-age=60');
+  if (!deal) return res.status(404).type('html').send(pages.notFound());
+  res.type('html').send(pages.dealPage(deal, s));
+});
+app.get('/sitemap.xml', (req, res) => res.type('application/xml').send(pages.sitemap(db.load())));
 app.get(['/index.html', '/admin.html'], (req, res) => res.redirect(301, req.path === '/admin.html' ? '/admin' : '/'));
 app.use('/assets', express.static(path.join(PUBLIC_DIR, 'assets'), { maxAge: '1h', index: false }));
 app.use('/uploads', (req, res, next) => (/^\/[\w-]+\.(jpg|png|webp|gif)$/.test(req.path) ? next() : res.status(404).end()),
   express.static(UPLOAD_DIR, { maxAge: '7d', index: false, dotfiles: 'deny' }));
-app.get('/robots.txt', (req, res) => res.type('text/plain').send('User-agent: *\nDisallow: /admin\nDisallow: /api/\nDisallow: /go/\n'));
+app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nAllow: /deal/\nDisallow: /admin\nDisallow: /api/\nDisallow: /go/\n\nSitemap: ${config.PUBLIC_BASE_URL.replace(/\/$/, '')}/sitemap.xml\n`));
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
 app.use((err, req, res, next) => {
   console.error(err);
